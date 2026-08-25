@@ -9,6 +9,7 @@
 using namespace std;
 
 int lineNo = 0;
+
 // Returns 'true' if the character is a DELIMITER.
 bool isDelimiter(char ch)
 {
@@ -20,6 +21,7 @@ bool isDelimiter(char ch)
 	return (false);
 }
 
+
 // Returns 'true' if the character is an OPERATOR.
 bool isOperator(char ch)
 {
@@ -30,16 +32,6 @@ bool isOperator(char ch)
 	return (false);
 }
 
-// Returns 'true' if the string is a VALID IDENTIFIER.
-bool validIdentifier(char* str)
-{
-	if (str[0] == '0' || str[0] == '1' || str[0] == '2' ||
-		str[0] == '3' || str[0] == '4' || str[0] == '5' ||
-		str[0] == '6' || str[0] == '7' || str[0] == '8' ||
-		str[0] == '9' || isDelimiter(str[0]) == true)
-		return (false);
-	return (true);
-}
 
 // Returns 'true' if the string is a KEYWORD.
 bool isKeyword(char* str)
@@ -54,6 +46,7 @@ bool isKeyword(char* str)
 	return (false);
 }
 
+
 bool isDataType(char *str){
     if (!strcmp(str, "int") || !strcmp(str, "float") || !strcmp(str, "double") || !strcmp(str, "long") ||
 		!strcmp(str, "short") || !strcmp(str, "char") || !strcmp(str, "bool") || !strcmp(str, "string") )
@@ -61,97 +54,135 @@ bool isDataType(char *str){
 	return (false);
 }
 
-// Returns 'true' if the string is an INTEGER.
-bool isInteger(char* str){
-	int i, len = strlen(str);
+// returns true if valid indenti
+bool validIdentifier(char* str){
 
-	if (len == 0)
+if (str[0] == '0' || str[0] == '1' || str[0] == '2' ||
+		str[0] == '3' || str[0] == '4' || str[0] == '5' ||
+		str[0] == '6' || str[0] == '7' || str[0] == '8' ||
+		str[0] == '9' || isDelimiter(str[0]) == true)
 		return (false);
-	for (i = 0; i < len; i++) {
-		if ((str[i] != '0' && str[i] != '1' && str[i] != '2'
-			&& str[i] != '3' && str[i] != '4' && str[i] != '5'
-			&& str[i] != '6' && str[i] != '7' && str[i] != '8'
-			&& str[i] != '9') ||(str[i] == '-' && i >  0))
-			return (false);
-	}
 	return (true);
 }
 
-// Returns 'true' if the string is a REAL NUMBER.
+
+//return ture if int
+bool isInteger(char* str){
+int i;
+int len=strlen(str);
+
+	if(len==0)
+		return false;
+	for(i=0;i<len;i++){
+
+if ((str[i] !='0'&& str[i] != '1' && str[i] != '2'
+    && str[i] != '3' && str[i] != '4' && str[i] != '5'
+    && str[i] != '6' && str[i] != '7' && str[i] != '8'
+    && str[i] != '9') ||(str[i] == '-' && i >  0))
+    return false;
+}
+	return true;
+}
+
+
+//Returns true if realnum
 bool isRealNumber(char* str)
 {
-	int i, len = strlen(str);
-	bool hasDecimal = false;
+	int i,len=strlen(str);
+	bool hasDecimal=false;
 
-	if (len == 0)
+	if (len==0)
 		return (false);
 	for (i = 0; i < len; i++) {
 		if (str[i] != '0' && str[i] != '1' && str[i] != '2'
 			&& str[i] != '3' && str[i] != '4' && str[i] != '5'
 			&& str[i] != '6' && str[i] != '7' && str[i] != '8'
-			&& str[i] != '9' && str[i] != '.' ||
-			(str[i] == '-' && i > 0))
+			&& str[i] != '9' && str[i]!='.'||
+			(str[i]=='-'&&i > 0))
 			return (false);
-		if (str[i] == '.')
+		if (str[i]=='.')
 			hasDecimal = true;
 	}
 	return (hasDecimal);
 }
 
-// Extracts the SUBSTRING.
-char* subString(char* str, int left, int right)
-{
-	int i;
-	char* subStr = (char*)malloc(
-				sizeof(char) * (right - left + 2));
+//Extracts the substring
+char* subString(char* str, int left, int right){
 
-	for (i = left; i <= right; i++)
-		subStr[i - left] = str[i];
-	subStr[right - left + 1] = '\0';
-	return (subStr);
+    int length=right-left+1;
+    char* subS=new char[length+1];
+    for (int i=0;i<length;i++){
+        subS[i]=str[left+i];
+    }
+    subS[length]='\0';
+    return subS;
 }
+//checks datatype
+void checkVariables(string token[], int tokenIndex){
 
-// Parsing the input STRING.
+ for (int i=0;i<tokenIndex-1;i++){
+
+        char type[50];
+        strcpy(type,token[i].c_str());
+
+        if (isDataType(type)){
+
+        cout <<"--Variable: "<<token[i+1]
+        <<"---Type:  "<<token[i]<<endl;
+  }
+ }
+}
+//parsing the input string
 void parse(char* str)
 {
-	int left = 0, right = 0;
-	int len = strlen(str);
+string token[100];
+int tokenIndex=0;
+int i=0;
 
-    string token[100];
-    int tokenIndex = 0;
+while(str[i]!='\0'){
 
-	while (right <= len && left <= right) {
-		if (isDelimiter(str[right]) == false){
-            right++;
-		}
+if(str[i] == ' '){
 
-		if (isDelimiter(str[right]) == true && left == right) {
-		    if(str[right]!= ' '){
-		        token[tokenIndex++] = str[right];
-            }
-
-            right++;
-			left = right;
-		}
-		else if (isDelimiter(str[right]) == true && left != right
-                   || (right == len && left != right)) {
-
-                char* subStr = subString(str, left, right - 1);
-                token[tokenIndex++] = subStr;
-
-            left = right;
-		}
-	}
-
-	cout<<"tokenizing line no "<<lineNo<<": "<<endl;
-	for(int i=0;i<tokenIndex;i++){ cout<<token[i]<<" "; }
-	cout<<endl;
-	return;
+i++;
+continue;
 }
+
+if(isDelimiter(str[i])){
+
+token[tokenIndex++]=str[i];
+i++;
+}
+ else
+{
+    int start=i;
+
+    while(str[i]!='\0'&&!isDelimiter(str[i])){
+
+        i++;
+}
+
+char* subStr=subString(str,start,i-1);
+token[tokenIndex++]=subStr;
+free(subStr);
+  }
+}
+cout<<"tokenizing line no "<<lineNo<<":"<<endl;
+
+for(int i=0;i<tokenIndex;i++){
+
+    cout<<token[i]<<" ";
+}
+
+cout<<endl;
+
+checkVariables(token,tokenIndex);
+}
+
 // DRIVER FUNCTION
 int main(){
-	ifstream MyReadFile("program.cpp");  //file read
+	ifstream MyReadFile("prgram.cpp");  //file read
 	string line;
+
     // Use a while loop together with the getline() function to read the file line by line
     while(getline(MyReadFile, line)){
         int n = line.length();    char str[n + 1]; // copying the contents of the string to char array

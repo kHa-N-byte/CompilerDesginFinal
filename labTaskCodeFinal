@@ -1,0 +1,178 @@
+#include <stdbool.h>
+#include <stdio.h>
+#include <string.h>
+#include <stdlib.h>
+#include <iostream>
+#include <fstream>
+#include <stack>
+#include <bits/stdc++.h>
+using namespace std;
+
+int lineNo = 0;
+
+// Returns 'true' if the character is a DELIMITER.
+bool isDelimiter(char ch)
+{
+	if (ch == ' ' || ch == '+' || ch == '-' || ch == '*' ||
+		ch == '/' || ch == ',' || ch == ';' || ch == '>' ||
+		ch == '<' || ch == '=' || ch == '(' || ch == ')' ||
+		ch == '[' || ch == ']' || ch == '{' || ch == '}' || ch == '#')
+		return (true);
+	return (false);
+}
+
+
+// Returns 'true' if the character is an OPERATOR.
+bool isOperator(char ch)
+{
+	if (ch == '+' || ch == '-' || ch == '*' ||
+		ch == '/' || ch == '>' || ch == '<' ||
+		ch == '%' || ch == '=')
+		return (true);
+	return (false);
+}
+
+
+// Returns 'true' if the string is a KEYWORD.
+bool isKeyword(char* str)
+{
+	if (!strcmp(str, "if") || !strcmp(str, "else") || !strcmp(str, "while") || !strcmp(str, "do") ||
+		!strcmp(str, "break") || !strcmp(str, "for") || !strcmp(str, "continue") || !strcmp(str, "include") ||
+        !strcmp(str, "endl") || !strcmp(str, "return") || !strcmp(str, "case") || !strcmp(str, "sizeof") ||
+        !strcmp(str, "typedef") || !strcmp(str, "switch") || !strcmp(str, "unsigned") || !strcmp(str, "void") ||
+        !strcmp(str, "static") || !strcmp(str, "using") || !strcmp(str, "namespace") || !strcmp(str, "std") ||
+        !strcmp(str, "cout") || !strcmp(str, "struct") || !strcmp(str, "goto") || !strcmp(str, "iostream"))
+		return (true);
+	return (false);
+}
+
+
+bool isDataType(char *str){
+    if (!strcmp(str, "int") || !strcmp(str, "float") || !strcmp(str, "double") || !strcmp(str, "long") ||
+		!strcmp(str, "short") || !strcmp(str, "char") || !strcmp(str, "bool") || !strcmp(str, "string") )
+		return (true);
+	return (false);
+}
+
+
+// Returns 'true' if the string is a VALID IDENTIFIER.
+bool validIdentifier(char* str)
+{
+	if (str[0] == '0' || str[0] == '1' || str[0] == '2' ||
+		str[0] == '3' || str[0] == '4' || str[0] == '5' ||
+		str[0] == '6' || str[0] == '7' || str[0] == '8' ||
+		str[0] == '9' || isDelimiter(str[0]) == true)
+		return (false);
+	return (true);
+}
+
+
+// Returns 'true' if the string is an INTEGER.
+bool isInteger(char* str){
+	int i, len = strlen(str);
+
+	if (len == 0)
+		return (false);
+	for (i = 0; i < len; i++) {
+		if ((str[i] != '0' && str[i] != '1' && str[i] != '2'
+			&& str[i] != '3' && str[i] != '4' && str[i] != '5'
+			&& str[i] != '6' && str[i] != '7' && str[i] != '8'
+			&& str[i] != '9') ||(str[i] == '-' && i >  0))
+			return (false);
+	}
+	return (true);
+}
+
+
+//Returns true if realnum
+bool isRealNumber(char* str)
+{
+	int i,len=strlen(str);
+	bool hasDecimal=false;
+
+	if (len==0)
+		return (false);
+	for (i = 0; i < len; i++) {
+		if (str[i] != '0' && str[i] != '1' && str[i] != '2'
+			&& str[i] != '3' && str[i] != '4' && str[i] != '5'
+			&& str[i] != '6' && str[i] != '7' && str[i] != '8'
+			&& str[i] != '9' && str[i]!='.'||
+			(str[i]=='-'&&i > 0))
+			return (false);
+		if (str[i]=='.')
+			hasDecimal = true;
+	}
+	return (hasDecimal);
+}
+
+//Extracts the substring
+char* subString(char* str, int left, int right){
+
+    int length=right-left+1;
+    char* subS=new char[length+1];
+    for (int i=0;i<length;i++){
+        subS[i]=str[left+i];
+    }
+    subS[length]='\0';
+    return subS;
+}
+// Parsing the input STRING.
+void parse(char* str)
+{
+string token[100];
+int tokenIndex=0;
+int i=0;
+
+while(str[i]!='\0'){
+
+if(str[i]==' '){
+
+i++;
+continue;
+}
+
+if (isDelimiter(str[i])){
+
+token[tokenIndex++] = str[i];
+i++;
+}
+else
+{
+    int start = i;
+   while (str[i] != '\0' && !isDelimiter(str[i])){
+    i++;
+}
+
+ char* subStr=subString(str,start,i-1);
+ token[tokenIndex++]=subStr;
+free(subStr);
+    }
+}
+
+cout << "tokenizing line no " << lineNo << ":" << endl;
+
+for (int i = 0; i < tokenIndex; i++){
+
+cout << token[i] << " ";
+}
+cout << endl;
+}
+
+
+// DRIVER FUNCTION
+int main(){
+	ifstream MyReadFile("prgram.cpp");  //file read
+	string line;
+
+    // Use a while loop together with the getline() function to read the file line by line
+    while(getline(MyReadFile, line)){
+        int n = line.length();    char str[n + 1]; // copying the contents of the string to char array
+        strcpy(str, line.c_str());
+        lineNo++;
+        parse(str);
+    }
+
+    MyReadFile.close();
+
+	return (0);
+}

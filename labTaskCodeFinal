@@ -67,20 +67,21 @@ bool validIdentifier(char* str)
 }
 
 
-// Returns 'true' if the string is an INTEGER.
+//return ture if int
 bool isInteger(char* str){
-	int i, len = strlen(str);
+int i,len=strlen(str);
 
-	if (len == 0)
-		return (false);
-	for (i = 0; i < len; i++) {
-		if ((str[i] != '0' && str[i] != '1' && str[i] != '2'
-			&& str[i] != '3' && str[i] != '4' && str[i] != '5'
-			&& str[i] != '6' && str[i] != '7' && str[i] != '8'
-			&& str[i] != '9') ||(str[i] == '-' && i >  0))
-			return (false);
-	}
-	return (true);
+	if(len==0)
+		return false;
+	for(i=0;i<len;i++){
+
+if ((str[i] != '0' && str[i] != '1' && str[i] != '2'
+    && str[i] != '3' && str[i] != '4' && str[i] != '5'
+    && str[i] != '6' && str[i] != '7' && str[i] != '8'
+    && str[i] != '9') ||(str[i] == '-' && i >  0))
+    return false;
+}
+	return true;
 }
 
 
@@ -116,7 +117,22 @@ char* subString(char* str, int left, int right){
     subS[length]='\0';
     return subS;
 }
-// Parsing the input STRING.
+//checks datatype
+void checkVariables(string token[], int tokenIndex){
+    
+ for (int i=0;i<tokenIndex-1;i++){
+
+        char type[50];
+        strcpy(type,token[i].c_str());
+
+        if (isDataType(type)){
+
+        cout <<"--Variable: "<<token[i+1]
+        <<"---Type:  "<<token[i]<<endl;
+  }
+ }
+}
+//parsing the input string
 void parse(char* str)
 {
 string token[100];
@@ -125,39 +141,42 @@ int i=0;
 
 while(str[i]!='\0'){
 
-if(str[i]==' '){
+if(str[i] == ' '){
 
 i++;
 continue;
 }
 
-if (isDelimiter(str[i])){
+if(isDelimiter(str[i])){
 
-token[tokenIndex++] = str[i];
+token[tokenIndex++]=str[i];
 i++;
 }
-else
+ else
 {
-    int start = i;
-   while (str[i] != '\0' && !isDelimiter(str[i])){
-    i++;
+    int start=i;
+
+    while(str[i]!='\0'&&!isDelimiter(str[i])){
+
+        i++;
 }
 
- char* subStr=subString(str,start,i-1);
- token[tokenIndex++]=subStr;
+char* subStr=subString(str,start,i-1);
+token[tokenIndex++]=subStr;
 free(subStr);
-    }
+  }
+}
+cout<<"tokenizing line no "<<lineNo<<":"<<endl;
+
+for(int i=0;i<tokenIndex;i++){
+
+    cout<<token[i]<<" ";
 }
 
-cout << "tokenizing line no " << lineNo << ":" << endl;
+cout<<endl;
 
-for (int i = 0; i < tokenIndex; i++){
-
-cout << token[i] << " ";
+checkVariables(token,tokenIndex);
 }
-cout << endl;
-}
-
 
 // DRIVER FUNCTION
 int main(){
